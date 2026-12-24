@@ -1,6 +1,7 @@
+
 from search import retrieve_documents
 
-# Questions and the documents we expect to retrieve
+# Questions and expected source documents
 test_cases = [
     {
         "query": "What are my employee benefits?",
@@ -37,9 +38,12 @@ for test in test_cases:
     retrieved = [doc["filename"] for doc in results]
     expected = test["expected"]
 
-    relevant_found = len(set(retrieved) & set(expected))
+    # Count unique source documents
+    unique_retrieved = list(dict.fromkeys(retrieved))
 
-    precision = relevant_found / len(retrieved)
+    relevant_found = len(set(unique_retrieved) & set(expected))
+
+    precision = relevant_found / len(unique_retrieved) if unique_retrieved else 0
     recall = relevant_found / len(expected)
 
     reciprocal_rank = 0
@@ -54,19 +58,21 @@ for test in test_cases:
     total_mrr += reciprocal_rank
 
     print("\nQuestion:", test["query"])
+
     print("Retrieved:", [
-    (doc["filename"], round(doc["score"], 3))
-    for doc in results
-])
+        (doc["chunk_id"], doc["filename"], round(doc["score"], 3))
+        for doc in results
+    ])
+
     print("Expected:", expected)
-    print("Precision@3:", round(precision, 2))
-    print("Recall@3:", round(recall, 2))
+    print("Precision:", round(precision, 2))
+    print("Recall:", round(recall, 2))
     print("Reciprocal Rank:", round(reciprocal_rank, 2))
 
 
 count = len(test_cases)
 
-print("\n========== FINAL RESULTS ==========")
-print("Average Precision@3:", round(total_precision / count, 2))
-print("Average Recall@3:", round(total_recall / count, 2))
+print("\n========== CHUNK RETRIEVAL RESULTS ==========")
+print("Average Precision:", round(total_precision / count, 2))
+print("Average Recall:", round(total_recall / count, 2))
 print("Mean Reciprocal Rank:", round(total_mrr / count, 2))

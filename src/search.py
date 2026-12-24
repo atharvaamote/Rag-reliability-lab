@@ -9,6 +9,7 @@ model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 
 def cosine_similarity(vector_a, vector_b):
+
     dot_product = np.dot(vector_a, vector_b)
 
     norm_a = np.linalg.norm(vector_a)
@@ -19,9 +20,9 @@ def cosine_similarity(vector_a, vector_b):
     return similarity
 
 
-# Load saved document embeddings
-with open("document_embeddings.pkl", "rb") as file:
-    document_data = pickle.load(file)
+# Load saved chunk embeddings
+with open("chunk_embeddings.pkl", "rb") as file:
+    chunk_data = pickle.load(file)
 
 
 def retrieve_documents(query, top_k=3):
@@ -31,24 +32,25 @@ def retrieve_documents(query, top_k=3):
 
     results = []
 
-    # Compare query with every document
-    for filename, data in document_data.items():
+    # Compare query with every chunk
+    for chunk in chunk_data:
 
         score = cosine_similarity(
             query_embedding,
-            data["embedding"]
+            chunk["embedding"]
         )
 
         results.append({
-            "filename": filename,
-            "text": data["text"],
+            "chunk_id": chunk["chunk_id"],
+            "filename": chunk["source"],
+            "text": chunk["text"],
             "score": float(score)
         })
 
     # Sort by highest similarity
     results.sort(key=lambda x: x["score"], reverse=True)
 
-    # Keep only documents above the similarity threshold
+    # Filter weak matches
     threshold = 0.40
 
     filtered_results = [
@@ -56,17 +58,23 @@ def retrieve_documents(query, top_k=3):
         if doc["score"] >= threshold
     ]
 
-    # Return the top K qualifying documents
     return filtered_results[:top_k]
-
 
 
 # Test the retrieval function
 if __name__ == "__main__":
 
-    query = "What is the company's maternity leave policy?"
+    query = "Who approves emergency leave?"
 
     retrieved_docs = retrieve_documents(query)
 
-    for doc in retrieved_docs:
-        print(doc["filename"], ":", doc["score"])
+    if not retrieved_docs:
+        print("No relevant documents found.")
+    else:
+        for doc in retrieved_docs:
+            print(
+                "Chunk:", doc["chunk_id"],
+                "| Source:", doc["filename"],
+                "| Score:", round(doc["score"], 3)
+            )
+            print("Text:", doc["text"])
