@@ -1,46 +1,27 @@
 # RAG Reliability Lab
 
-A hands-on project focused on building, evaluating, and improving a Retrieval-Augmented Generation (RAG) system using Python, semantic search, embeddings, chunking, and Google's Gemini API.
+A Retrieval-Augmented Generation (RAG) system built using Python, Sentence Transformers, and Google Gemini. This project explores semantic search, document chunking, retrieval evaluation, retrieval optimization, and application reliability.
 
-The goal is not just to build a RAG chatbot, but to understand how retrieval quality affects the accuracy and reliability of generated answers.
+The goal is to build a RAG application that retrieves relevant information from a document collection and generates grounded answers using an LLM.
+
+---
 
 ## Project Overview
 
-This project uses a collection of sample company documents to answer questions about employee policies, benefits, refunds, working hours, and remote work.
+The system follows a retrieval-augmented generation pipeline:
 
-The system retrieves relevant information from the documents and passes it to Gemini to generate a grounded answer.
+1. Load and process documents.
+2. Generate embeddings using Sentence Transformers.
+3. Split documents into overlapping chunks.
+4. Retrieve relevant chunks using cosine similarity.
+5. Filter irrelevant results using a similarity threshold.
+6. Pass retrieved context to Google Gemini.
+7. Generate answers grounded in the retrieved documents.
+8. Display answers along with their source documents.
 
-## Architecture
+---
 
-```text
-User Query
-    |
-    v
-Query Embedding
-    |
-    v
-Chunk-Based Retrieval
-    |
-    v
-Cosine Similarity
-    |
-    v
-Similarity Threshold Filtering
-    |
-    v
-Top Relevant Chunks
-    |
-    v
-Context Construction
-    |
-    v
-Google Gemini API
-    |
-    v
-Generated Answer + Sources
-```
-
-## Technologies Used
+## Tech Stack
 
 - Python 3.10
 - Sentence Transformers
@@ -50,6 +31,8 @@ Generated Answer + Sources
 - Google GenAI SDK
 - python-dotenv
 - Pickle
+
+---
 
 ## Project Structure
 
@@ -67,42 +50,42 @@ rag-reliability-lab/
 ├── experiments/
 │
 ├── src/
-│   ├── app.py
 │   ├── embeddings.py
 │   ├── document_embeddings.py
 │   ├── chunking.py
 │   ├── chunk_embeddings.py
-│   ├── search.py
 │   ├── baseline_search.py
+│   ├── search.py
 │   ├── evaluate_retrieval.py
-│   └── compare_retrieval.py
+│   ├── compare_retrieval.py
+│   └── app.py
 │
 ├── tests/
-│
 ├── create_documents.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
+---
+
 ## Milestones
 
 ### Milestone 1: Semantic Search Engine
 
 - Loaded the Sentence Transformer embedding model.
-- Generated vector embeddings using all-MiniLM-L6-v2.
-- Converted company documents into numerical representations.
-- Implemented cosine similarity to compare queries against documents.
-- Stored generated document embeddings using Pickle.
+- Generated 384-dimensional document embeddings.
+- Converted text documents into numerical representations.
+- Implemented cosine similarity for semantic search.
+- Stored document embeddings using Pickle.
 
 ### Milestone 2: Basic RAG Application
 
-- Integrated the Google Gemini API.
-- Implemented query-based document retrieval.
-- Constructed context from retrieved documents.
-- Generated answers using retrieved context.
-- Added source attribution.
-- Implemented fallback handling when no relevant documents are found.
+- Integrated Google Gemini API.
+- Connected semantic retrieval with LLM generation.
+- Built a context-based prompt.
+- Generated answers using retrieved document content.
+- Displayed source documents alongside generated answers.
 
 ### Milestone 3: RAG Evaluation and Reliability
 
@@ -112,51 +95,26 @@ Implemented retrieval evaluation using:
 - Recall
 - Mean Reciprocal Rank (MRR)
 
-Additional improvements:
+Created a test dataset containing five questions with expected source documents.
 
-- Introduced similarity threshold filtering.
-- Tested unsupported queries.
-- Prevented the application from generating answers when relevant documents could not be retrieved.
+Evaluated retrieval performance and introduced similarity threshold filtering to reduce irrelevant results.
 
 ### Milestone 4: Advanced Retrieval Optimization
 
-Introduced chunk-based retrieval to improve how relevant information is identified.
+Implemented chunk-based retrieval to improve the relevance of retrieved information.
 
-**Chunking**
+Key improvements:
 
-- Split documents into smaller sentence-based chunks.
-- Combined sentences into chunks.
-- Added overlapping chunks to preserve context between adjacent chunks.
-- Maintained metadata for each chunk, including its ID and original source filename.
-
-**Chunk Embeddings**
-
-- Generated individual embeddings for every chunk.
-- Stored chunk text, source information, IDs, and embeddings.
-- Saved the generated embeddings using Pickle.
-
-**Chunk-Based Retrieval**
-
-- Compared query embeddings against individual chunk embeddings.
-- Ranked chunks using cosine similarity.
+- Split documents into sentence-based chunks.
+- Implemented overlapping chunks to preserve contextual information.
+- Generated embeddings for individual chunks.
+- Retrieved the top relevant chunks using cosine similarity.
 - Applied a similarity threshold of 0.40.
-- Retrieved the top relevant chunks.
+- Preserved the original document-level retriever as a baseline.
 
-**Baseline Comparison**
+Created a comparison script to evaluate document-level and chunk-level retrieval.
 
-Compared original document-level retrieval against chunk-level retrieval using the same five test questions.
-
-## Retrieval Evaluation
-
-Evaluation was performed using five test queries covering:
-
-1. Employee benefits
-2. Paid leave
-3. Remote work
-4. Working hours
-5. Refund processing time
-
-### Document-Level vs Chunk-Level Retrieval
+#### Retrieval Comparison
 
 | Metric | Document-Level | Chunk-Level |
 |---|---:|---:|
@@ -164,30 +122,39 @@ Evaluation was performed using five test queries covering:
 | Average Recall | 1.00 | 1.00 |
 | Mean Reciprocal Rank | 1.00 | 1.00 |
 
-**Observations**
+**Observation:** Chunk-level retrieval achieved higher average precision in the five-query evaluation dataset while maintaining perfect recall and MRR.
 
-- Document-level retrieval returned three documents for each query, including irrelevant sources.
-- Chunk-level retrieval reduced irrelevant source retrieval.
-- Both approaches successfully retrieved the expected source for all five queries.
-- Chunk-level retrieval achieved higher average precision while maintaining recall and MRR.
+Note: This comparison evaluates the current configurations. The baseline and chunk retriever use different retrieval and filtering strategies, so the result does not isolate chunking as the only factor.
 
-### Overlapping Chunk Experiment
+### Milestone 5: Production-Ready RAG System
 
-Overlapping chunks were introduced to preserve contextual information between adjacent chunks.
+Improved application reliability through input validation and error handling.
 
-The evaluation results remained unchanged:
+Implemented:
 
-| Metric | Before Overlap | After Overlap |
-|---|---:|---:|
-| Average Precision | 0.90 | 0.90 |
-| Average Recall | 1.00 | 1.00 |
-| MRR | 1.00 | 1.00 |
+- API-key validation before Gemini initialization.
+- Empty-query validation.
+- Retrieval exception handling.
+- Handling of queries with no relevant documents.
+- Gemini API exception handling.
+- Empty Gemini response handling.
 
-Overlap did not produce a measurable improvement on the current test set.
+#### Reliability Testing
 
-**Note:** These results are based on a small five-query evaluation dataset and should not be interpreted as proof of general retrieval performance.
+| Test Scenario | Result |
+|---|---|
+| Normal question | Passed |
+| Empty user input | Passed |
+| Unsupported question | Passed |
+| Missing API key | Passed |
+| Invalid API key | Passed |
+| Gemini API unavailable (503) | Passed |
+| Simulated retrieval failure | Passed |
+| Empty Gemini response handling | Implemented |
 
-Precision is calculated at the unique-source level, while MRR uses the rank of the first relevant retrieved result.
+The application now handles common failure scenarios without allowing retrieval or generation errors to terminate the normal application flow unexpectedly.
+
+---
 
 ## Installation and Setup
 
@@ -195,7 +162,8 @@ Precision is calculated at the unique-source level, while MRR uses the rank of t
 
 ```bash
 git clone https://github.com/atharvaamote/Rag-reliability-lab.git
-cd Rag-reliability-lab
+
+cd rag-reliability-lab
 ```
 
 ### 2. Create a virtual environment
@@ -216,7 +184,7 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure Gemini API
+### 4. Configure Gemini API key
 
 Create a `.env` file in the project root:
 
@@ -224,75 +192,109 @@ Create a `.env` file in the project root:
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Obtain an API key from Google AI Studio:
+Get an API key from:
 
 https://aistudio.google.com/apikey
 
-Never commit your `.env` file or expose your API key.
+Do not commit your `.env` file or expose your API key.
 
-### 5. Run the application
+---
 
-```bash
-python src/app.py
-```
+## Generating Embeddings
 
-## Running Individual Components
+Generated `.pkl` files are excluded from Git, so generate them locally after cloning.
 
-Generate document embeddings:
+### Generate original document embeddings
 
 ```bash
 python src/document_embeddings.py
 ```
 
-Generate chunks:
-
-```bash
-python src/chunking.py
-```
-
-Generate chunk embeddings:
+### Generate chunk embeddings
 
 ```bash
 python src/chunk_embeddings.py
 ```
 
-Test chunk retrieval:
+---
+
+## Running the Application
+
+From the project root:
 
 ```bash
-python src/search.py
+python src/app.py
 ```
 
-Evaluate retrieval:
+Example:
+
+```text
+Ask a question: Who approves emergency leave?
+
+Answer:
+Based on the provided context, emergency leave requires manager approval.
+
+Sources:
+- leave_policy.txt
+```
+
+---
+
+## Running Evaluation
+
+### Evaluate chunk retrieval
 
 ```bash
 python src/evaluate_retrieval.py
 ```
 
-Compare document-level and chunk-level retrieval:
+### Compare document-level and chunk-level retrieval
 
 ```bash
 python src/compare_retrieval.py
 ```
 
+---
+
 ## Current Limitations
 
-- Evaluation currently uses only five test queries.
-- Chunking uses a simple sentence-based strategy.
-- Chunk size and overlap are fixed.
-- Retrieval uses cosine similarity rather than a dedicated vector database.
-- The similarity threshold requires further testing.
-- Retrieval quality may vary with more complex or ambiguous queries.
+- Evaluation dataset contains only five test queries.
+- Similarity threshold is manually configured.
+- Retrieval uses cosine similarity rather than a vector database.
+- Source-level precision is calculated using unique retrieved source documents.
+- Chunk and baseline comparison uses different retrieval configurations.
+- Application uses a single Gemini model.
+- No automated retry mechanism or production monitoring has been implemented.
+
+---
 
 ## Future Improvements
 
-- Experiment with different chunk sizes and overlap strategies.
 - Expand the retrieval evaluation dataset.
-- Optimize similarity threshold selection.
-- Explore hybrid search using keyword and semantic retrieval.
-- Investigate reranking techniques.
-- Improve handling of unsupported and ambiguous queries.
-- Benchmark retrieval performance on larger document collections.
+- Experiment with different chunk sizes and overlap strategies.
+- Improve similarity threshold selection.
+- Introduce automated testing.
+- Add retry and timeout mechanisms.
+- Explore vector databases for scalable retrieval.
+- Benchmark different embedding models.
+- Build a user-friendly interface.
+- Add monitoring and logging.
 
-## Project Goal
+---
 
-The long-term goal is to develop a reliable and measurable RAG system, moving beyond basic retrieval and generation toward more advanced retrieval optimization, evaluation, and production readiness.
+## Author
+
+**Atharva Amote**
+
+GitHub: https://github.com/atharvaamote
+
+---
+
+## Project Status
+
+- [x] Milestone 1: Semantic Search Engine
+- [x] Milestone 2: Basic RAG Application
+- [x] Milestone 3: RAG Evaluation and Reliability
+- [x] Milestone 4: Advanced Retrieval Optimization
+- [x] Milestone 5: Production-Ready RAG System
+- [ ] Milestone 6: Product and Benchmark Release
