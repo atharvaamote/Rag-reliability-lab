@@ -1,7 +1,14 @@
+
 import numpy as np
+import pickle
+from sentence_transformers import SentenceTransformer
+
+
+# Load the embedding model
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
 
 def cosine_similarity(vector_a, vector_b):
-
     dot_product = np.dot(vector_a, vector_b)
 
     norm_a = np.linalg.norm(vector_a)
@@ -11,50 +18,46 @@ def cosine_similarity(vector_a, vector_b):
 
     return similarity
 
-from sentence_transformers import SentenceTransformer
-from pathlib import Path
 
-model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
-
-folder = Path("data/documents")
-files = folder.glob("*.txt")
-
-document_data = {}
-
-for file in files:
-    text = file.read_text(encoding="utf-8")
-    embedding = model.encode(text)
-
-    document_data[file.name] = {
-        "text": text,
-        "embedding": embedding
-    }
-
-print("Documents loaded:", len(document_data))
+# Load saved document embeddings
+with open("document_embeddings.pkl", "rb") as file:
+    document_data = pickle.load(file)
 
 
+def retrieve_documents(query, top_k=3):
 
-query = "is rometly working there ?"
+    # Convert the query into an embedding
+    query_embedding = model.encode(query)
 
-query_embedding = model.encode(query)
+    results = []
+
+    # Compare query with every document
+    for filename, data in document_data.items():
+
+        score = cosine_similarity(
+            query_embedding,
+            data["embedding"]
+        )
+
+        results.append({
+            "filename": filename,
+            "text": data["text"],
+            "score": float(score)
+        })
+
+    # Sort by highest similarity
+    results.sort(key=lambda x: x["score"], reverse=True)
+
+    # Return the top K documents
+    return results[:top_k]
 
 
-results = []
+# Test the retrieval function
+if __name__ == "__main__":
 
-for filename, data in document_data.items():
+    query = "What are my benefits as an employee?"
 
-    score = cosine_similarity(
-        query_embedding,
-        data["embedding"]
-    )
+    retrieved_docs = retrieve_documents(query)
 
-    results.append((filename, score))
-
-results.sort(key=lambda x: x[1], reverse=True)
-
-top_k = 3
-
-print("\nTop 3 results:")
-
-for filename, score in results[:top_k]:
-    print(filename, ":", score)
+    for doc in retrieved_docs:
+        print(doc["filename"], ":", doc["score"])

@@ -34,3 +34,5 @@ with open("document_embeddings.pkl", "wb") as file:
 print("Embeddings saved successfully!")
 
 print("\nTotal documents stored:", len(document_data))
+
+print("\nSaving document embeddings...")

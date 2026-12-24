@@ -1,0 +1,11 @@
+# Generates numerical embeddings from text using a pre-trained model and  Provides numerical operations, including dot products and vector calculations.
+
+sentence-transformers
+numpy
+httpx
+google-genai
+python-dotenv
+
+git add README.md requirements.txt
+git commit -m "Add project documentation and dependencies"
+git push
