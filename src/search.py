@@ -51,7 +51,7 @@ def retrieve_documents(query, top_k=3):
     results.sort(key=lambda x: x["score"], reverse=True)
 
     # Filter weak matches
-    threshold = 0.40
+    threshold = 0.45
 
     filtered_results = [
         doc for doc in results

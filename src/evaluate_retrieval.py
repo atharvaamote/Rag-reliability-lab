@@ -3,27 +3,98 @@ from search import retrieve_documents
 
 # Questions and expected source documents
 test_cases = [
+
+    # Employee benefits
     {
         "query": "What are my employee benefits?",
         "expected": ["employee_benefits.txt"]
     },
     {
+        "query": "Does the company provide health insurance?",
+        "expected": ["employee_benefits.txt"]
+    },
+    {
+        "query": "Are meal allowances provided to employees?",
+        "expected": ["employee_benefits.txt"]
+    },
+    {
+        "query": "Do employees receive performance bonuses?",
+        "expected": ["employee_benefits.txt"]
+    },
+
+    # Leave policy
+    {
         "query": "How many paid leaves do employees get?",
         "expected": ["leave_policy.txt"]
     },
+    {
+        "query": "How early should I apply for leave?",
+        "expected": ["leave_policy.txt"]
+    },
+    {
+        "query": "Who approves emergency leave?",
+        "expected": ["leave_policy.txt"]
+    },
+    {
+        "query": "How many paid leave days are available annually?",
+        "expected": ["leave_policy.txt"]
+    },
+
+    # Remote work policy
     {
         "query": "Can employees work remotely?",
         "expected": ["remote_work_policy.txt"]
     },
     {
+        "query": "How many days per week can I work from home?",
+        "expected": ["remote_work_policy.txt"]
+    },
+    {
+        "query": "Can I request additional remote working days?",
+        "expected": ["remote_work_policy.txt"]
+    },
+    {
+        "query": "Does working remotely require manager approval for extra days?",
+        "expected": ["remote_work_policy.txt"]
+    },
+
+    # Work timings
+    {
         "query": "What are the working hours?",
         "expected": ["work_timings.txt"]
     },
     {
+        "query": "When does the workday start?",
+        "expected": ["work_timings.txt"]
+    },
+    {
+        "query": "When does the office close?",
+        "expected": ["work_timings.txt"]
+    },
+    {
+        "query": "How long is the lunch break?",
+        "expected": ["work_timings.txt"]
+    },
+
+    # Refund policy
+    {
         "query": "How long does a refund take?",
+        "expected": ["refund_policy.txt"]
+    },
+    {
+        "query": "What is the refund eligibility period?",
+        "expected": ["refund_policy.txt"]
+    },
+    {
+        "query": "Within how many days can I request a refund?",
+        "expected": ["refund_policy.txt"]
+    },
+    {
+        "query": "How many business days are required to process a refund?",
         "expected": ["refund_policy.txt"]
     }
 ]
+
 
 total_precision = 0
 total_recall = 0

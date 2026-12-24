@@ -22,7 +22,13 @@ def rag_pipeline(query):
 
     # Step 1: Retrieve relevant documents
     try:
-       retrieved_docs = retrieve_documents(query, top_k=3)
+        retrieved_docs = retrieve_documents(query, top_k=3)
+
+        # Display retrieved documents and similarity scores
+        print("\nRetrieved documents:", [
+            (doc["filename"], round(doc["score"], 3))
+            for doc in retrieved_docs
+        ])
 
     except Exception as error:
         print("\nError: Document retrieval failed.")
