@@ -17,7 +17,15 @@ def rag_pipeline(query):
 
     # Step 1: Retrieve relevant documents
     retrieved_docs = retrieve_documents(query, top_k=3)
+        # Stop if no relevant documents were found
+    if not retrieved_docs:
+        print("\nAnswer:")
+        print("I don't have enough information to answer that.")
 
+        print("\nSources:")
+        print("No relevant documents found.")
+
+        return
     # Step 2: Build context from retrieved documents
     context = ""
 

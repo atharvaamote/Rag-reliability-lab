@@ -48,14 +48,23 @@ def retrieve_documents(query, top_k=3):
     # Sort by highest similarity
     results.sort(key=lambda x: x["score"], reverse=True)
 
-    # Return the top K documents
-    return results[:top_k]
+    # Keep only documents above the similarity threshold
+    threshold = 0.40
+
+    filtered_results = [
+        doc for doc in results
+        if doc["score"] >= threshold
+    ]
+
+    # Return the top K qualifying documents
+    return filtered_results[:top_k]
+
 
 
 # Test the retrieval function
 if __name__ == "__main__":
 
-    query = "What are my benefits as an employee?"
+    query = "What is the company's maternity leave policy?"
 
     retrieved_docs = retrieve_documents(query)
 
